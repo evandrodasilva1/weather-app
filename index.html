@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather App Evandro</title>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      color: white;
+    }
+
+    .weather-box {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 30px;
+      border-radius: 15px;
+      text-align: center;
+      width: 340px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      font-size: 40px;
+    }
+
+    input {
+      padding: 12px;
+      width: 85%;
+      border: none;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      font-size: 18px;
+      outline: none;
+    }
+
+    button {
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      background: #333;
+      color: white;
+      cursor: pointer;
+      font-size: 18px;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: #555;
+    }
+
+    .result {
+      margin-top: 25px;
+      font-size: 20px;
+      line-height: 1.8;
+    }
+
+    .city-name {
+      font-size: 36px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .info {
+      background: rgba(255, 255, 255, 0.12);
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="weather-box">
+    <h2>Weather App</h2>
+
+    <input type="text" id="city" placeholder="Enter city or country">
+    <br>
+    <button onclick="getWeather()">Search</button>
+
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const city = document.getElementById("city").value.trim();
+      const result = document.getElementById("result");
+
+      if (city === "") {
+        alert("Type a city or country");
+        return;
+      }
+
+      result.innerHTML = "Loading...";
+
+      const weatherUrl = `https://wttr.in/${city}?format=j1`;
+      const locationUrl = `https://nominatim.openstreetmap.org/search?format=json&q=${city}`;
+
+      try {
+        const weatherResponse = await fetch(weatherUrl);
+        const weatherData = await weatherResponse.json();
+
+        const locationResponse = await fetch(locationUrl);
+        const locationData = await locationResponse.json();
+
+        const temp = weatherData.current_condition[0].temp_C;
+        const desc = weatherData.current_condition[0].weatherDesc[0].value;
+        const humidity = weatherData.current_condition[0].humidity;
+        const wind = weatherData.current_condition[0].windspeedKmph;
+
+        let cityName = city;
+        let countryName = "Not found";
+
+        if (locationData.length > 0) {
+          const address = locationData[0].display_name.split(",");
+          cityName = address[0].trim();
+          countryName = address[address.length - 1].trim();
+        }
+
+        result.innerHTML = `
+          <div class="city-name">${cityName}</div>
+          <div class="info">Country: ${countryName}</div>
+          <div class="info">Temperature: ${temp} °C</div>
+          <div class="info">Weather: ${desc}</div>
+          <div class="info">Humidity: ${humidity}%</div>
+          <div class="info">Wind Speed: ${wind} km/h</div>
+        `;
+      } catch (error) {
+        result.innerHTML = "Error getting weather data";
+      }
+    }
+  </script>
+
+</body>
+</html>
